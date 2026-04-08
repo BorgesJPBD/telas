@@ -1,0 +1,370 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  StyleSheet,
+  StatusBar,
+  SafeAreaView,
+} from 'react-native';
+
+const COLORS = {
+  blue: '#1B4F9B',
+  blueDark: '#0D3675',
+  orange: '#F47920',
+  white: '#FFFFFF',
+  offWhite: '#F4F6FA',
+  gray: '#E8ECF1',
+  grayMid: '#9BA3AF',
+  grayDark: '#4B5563',
+  black: '#111827',
+  green: '#16A34A',
+};
+
+const SearchBar = () => (
+  <View style={styles.searchWrapper}>
+    <Text style={styles.searchIcon}>🔍</Text>
+    <TextInput
+      style={styles.searchInput}
+      placeholder="Busque no KaBuM!"
+      placeholderTextColor={COLORS.grayMid}
+    />
+  </View>
+);
+
+const Banner = () => (
+  <View style={styles.banner}>
+    <View style={styles.bannerContent}>
+      <Text style={styles.bannerTitle}>Os principais{'\n'}lançamentos{'\n'}do mês</Text>
+      <View style={styles.bannerBadge}>
+        <Text style={styles.bannerBadgeText}>ATÉ 15% OFF NO PIX</Text>
+      </View>
+      <TouchableOpacity style={styles.bannerBtn}>
+        <Text style={styles.bannerBtnText}>Se liga »</Text>
+      </TouchableOpacity>
+    </View>
+    <View style={styles.mascotePlaceholder}>
+      <Text style={styles.mascoText}>🥷</Text>
+    </View>
+  </View>
+);
+
+const SectionHeader = ({ title, accent }: { title: string; accent?: boolean }) => (
+  <View style={styles.sectionHeader}>
+    <Text style={styles.sectionTitle}>{title}</Text>
+    {accent && (
+      <TouchableOpacity>
+        <Text style={styles.sectionLink}>›</Text>
+      </TouchableOpacity>
+    )}
+  </View>
+);
+
+const RecentCard = ({ name }: { name: string }) => (
+  <View style={styles.recentCard}>
+    <View style={styles.recentImgPlaceholder}>
+      <Text style={{ fontSize: 40 }}>🎮</Text>
+    </View>
+    <Text style={styles.recentName} numberOfLines={2}>{name}</Text>
+  </View>
+);
+
+const DealItem = ({ name, price, discount }: { name: string; price: string; discount: string }) => (
+  <View style={styles.dealItem}>
+    <View style={styles.dealImgPlaceholder}>
+      <Text style={{ fontSize: 28 }}>🎧</Text>
+    </View>
+    <View style={{ flex: 1 }}>
+      <Text style={styles.dealDiscount}>{discount}</Text>
+      <Text style={styles.dealName} numberOfLines={2}>{name}</Text>
+      <Text style={styles.dealPrice}>{price}</Text>
+    </View>
+  </View>
+);
+
+const CategoryBtn = ({ icon, label }: { icon: string; label: string }) => (
+  <TouchableOpacity style={styles.catBtn}>
+    <View style={styles.catCircle}>
+      <Text style={{ fontSize: 26 }}>{icon}</Text>
+    </View>
+    <Text style={styles.catLabel}>{label}</Text>
+  </TouchableOpacity>
+);
+
+const PaydayBar = () => (
+  <View style={styles.paydayBar}>
+    <View style={styles.paydayLeft}>
+      <Text style={styles.paydayFire}>🔥</Text>
+      <Text style={styles.paydayText}>Pay day</Text>
+    </View>
+    <View style={styles.paydayRight}>
+      <Text style={styles.paydayClock}>⏱</Text>
+      <Text style={styles.paydayTimer}>1d 13h 03m 59s</Text>
+    </View>
+  </View>
+);
+
+export default function KabumScreen() {
+  const [cartCount] = useState(9);
+
+  const categories = [
+    { icon: '🖥️', label: 'Hardware' },
+    { icon: '🖱️', label: 'Periféricos' },
+    { icon: '💻', label: 'Computadores' },
+    { icon: '📱', label: 'Celulares' },
+    { icon: '🎮', label: 'Games' },
+    { icon: '📷', label: 'Câmeras' },
+  ];
+
+  const deals = [
+    { name: 'Headset Gamer Kids...', price: 'R$ 69,99', discount: '-76%' },
+    { name: 'Headset Gamer Sem...', price: 'R$ 89,90', discount: '-65%' },
+  ];
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.blue} />
+
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerIcon}>
+          <Text style={styles.headerIconText}>☰</Text>
+        </TouchableOpacity>
+        <Text style={styles.logo}>KaBuM!</Text>
+        <View style={styles.headerRight}>
+          <TouchableOpacity style={styles.headerIcon}>
+            <Text style={styles.headerIconText}>♿</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.cartWrapper}>
+            <Text style={styles.headerIconText}>🛒</Text>
+            {cartCount > 0 && (
+              <View style={styles.cartBadge}>
+                <Text style={styles.cartBadgeText}>{cartCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={styles.topBar}>
+        <SearchBar />
+        <TouchableOpacity style={styles.cepRow}>
+          <Text style={styles.cepIcon}>📍</Text>
+          <Text style={styles.cepText}>
+            Enviar para: <Text style={styles.cepLink}>Digite o CEP</Text>
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Banner />
+
+        <View style={styles.cardsRow}>
+          <View style={styles.cardsBlock}>
+            <SectionHeader title="Visto recentemente" />
+            <RecentCard name="Console Playstation 5 Sony, (com Leitor)..." />
+          </View>
+          <View style={[styles.cardsBlock, styles.dealsBlock]}>
+            <SectionHeader title="Ofertas do dia" accent />
+            {deals.map((d, i) => (
+              <DealItem key={i} {...d} />
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.catRow}>
+          {categories.map((c, i) => (
+            <CategoryBtn key={i} {...c} />
+          ))}
+        </View>
+
+        <View style={{ height: 64 }} />
+      </ScrollView>
+
+      <PaydayBar />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.blue },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.blue,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  headerIcon: { padding: 4 },
+  headerIconText: { fontSize: 22, color: COLORS.white },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logo: {
+    fontSize: 26,
+    fontWeight: '900',
+    color: COLORS.white,
+    letterSpacing: 1,
+    fontStyle: 'italic',
+  },
+  cartWrapper: { position: 'relative' },
+  cartBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -8,
+    backgroundColor: COLORS.orange,
+    borderRadius: 9,
+    minWidth: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  cartBadgeText: { color: COLORS.white, fontSize: 10, fontWeight: '800' },
+
+  topBar: {
+    backgroundColor: COLORS.blue,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    gap: 8,
+  },
+  searchWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    height: 42,
+  },
+  searchIcon: { fontSize: 16, marginRight: 8 },
+  searchInput: { flex: 1, fontSize: 15, color: COLORS.black },
+  cepRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cepIcon: { fontSize: 14 },
+  cepText: { color: COLORS.white, fontSize: 13 },
+  cepLink: { color: COLORS.white, textDecorationLine: 'underline', fontWeight: '700' },
+
+  scroll: { flex: 1, backgroundColor: COLORS.offWhite },
+
+  banner: {
+    backgroundColor: COLORS.orange,
+    margin: 10,
+    borderRadius: 14,
+    flexDirection: 'row',
+    padding: 18,
+    overflow: 'hidden',
+    minHeight: 170,
+  },
+  bannerContent: { flex: 1, justifyContent: 'center', gap: 8 },
+  bannerTitle: {
+    color: COLORS.white,
+    fontSize: 22,
+    fontWeight: '900',
+    lineHeight: 28,
+  },
+  bannerBadge: {
+    backgroundColor: COLORS.black,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    alignSelf: 'flex-start',
+  },
+  bannerBadgeText: { color: COLORS.white, fontSize: 11, fontWeight: '700' },
+  bannerBtn: {
+    backgroundColor: COLORS.blue,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    alignSelf: 'flex-start',
+  },
+  bannerBtnText: { color: COLORS.white, fontSize: 13, fontWeight: '700' },
+  mascotePlaceholder: {
+    width: 90,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mascoText: { fontSize: 64 },
+
+  cardsRow: {
+    flexDirection: 'row',
+    marginHorizontal: 10,
+    gap: 8,
+    marginBottom: 8,
+  },
+  cardsBlock: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    padding: 12,
+  },
+  dealsBlock: { flex: 1.3 },
+
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: COLORS.black },
+  sectionLink: { fontSize: 16, color: COLORS.orange, fontWeight: '700' },
+
+  recentCard: { alignItems: 'center' },
+  recentImgPlaceholder: {
+    width: '100%',
+    aspectRatio: 1,
+    backgroundColor: COLORS.offWhite,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  recentName: { fontSize: 12, color: COLORS.grayDark, textAlign: 'center' },
+
+  dealItem: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  dealImgPlaceholder: {
+    width: 48,
+    height: 48,
+    backgroundColor: COLORS.offWhite,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dealDiscount: { fontSize: 11, fontWeight: '800', color: COLORS.green },
+  dealName: { fontSize: 12, color: COLORS.grayDark },
+  dealPrice: { fontSize: 13, fontWeight: '800', color: COLORS.black },
+
+  catRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+    backgroundColor: COLORS.white,
+    marginHorizontal: 10,
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    gap: 8,
+  },
+  catBtn: { alignItems: 'center', width: 80 },
+  catCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: COLORS.blue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  catLabel: { fontSize: 12, color: COLORS.grayDark, fontWeight: '600', textAlign: 'center' },
+
+  paydayBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.gray,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  paydayLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  paydayFire: { fontSize: 20 },
+  paydayText: { fontSize: 16, fontWeight: '800', color: COLORS.black },
+  paydayRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  paydayClock: { fontSize: 16 },
+  paydayTimer: { fontSize: 14, fontWeight: '700', color: COLORS.orange },
+});

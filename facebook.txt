@@ -1,0 +1,681 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+  SafeAreaView,
+  FlatList,
+  TextInput,
+} from 'react-native';
+
+const COLORS = {
+  blue: '#1877F2',
+  blueDark: '#166FE5',
+  blueLight: '#E7F3FF',
+  white: '#FFFFFF',
+  bg: '#F0F2F5',
+  gray: '#CED0D4',
+  grayLight: '#E4E6EB',
+  grayMid: '#65676B',
+  grayDark: '#1C1E21',
+  green: '#42B72A',
+  red: '#F02849',
+};
+
+// ── Stories ────────────────────────────────────────────────────
+const stories = [
+  { id: '1', user: 'Criar story', isCreate: true },
+  { id: '2', user: 'Ana Silva' },
+  { id: '3', user: 'Pedro Lima' },
+  { id: '4', user: 'Mariana R.' },
+  { id: '5', user: 'Carlos M.' },
+];
+
+const StoryCard = ({ item }: { item: typeof stories[0] }) => (
+  <TouchableOpacity style={styles.storyCard}>
+    <View style={styles.storyImgArea}>
+      <Text style={styles.storyEmoji}>{item.isCreate ? '➕' : '👤'}</Text>
+      {item.isCreate && (
+        <View style={styles.storyCreateBtn}>
+          <Text style={styles.storyCreateText}>+</Text>
+        </View>
+      )}
+    </View>
+    <Text style={styles.storyName} numberOfLines={2}>{item.user}</Text>
+  </TouchableOpacity>
+);
+
+// ── Caixa "O que você está pensando?" ─────────────────────────
+const PostBox = () => (
+  <View style={styles.postBox}>
+    <View style={styles.postBoxTop}>
+      <View style={styles.avatarCircle}>
+        <Text style={{ fontSize: 20 }}>👤</Text>
+      </View>
+      <TouchableOpacity style={styles.postBoxInput}>
+        <Text style={styles.postBoxPlaceholder}>O que você está pensando?</Text>
+      </TouchableOpacity>
+    </View>
+    <View style={styles.dividerThin} />
+    <View style={styles.postBoxActions}>
+      <TouchableOpacity style={styles.postBoxBtn}>
+        <Text style={styles.postBoxBtnIcon}>📹</Text>
+        <Text style={styles.postBoxBtnText}>Vídeo ao vivo</Text>
+      </TouchableOpacity>
+      <View style={styles.verticalDivider} />
+      <TouchableOpacity style={styles.postBoxBtn}>
+        <Text style={styles.postBoxBtnIcon}>🖼️</Text>
+        <Text style={styles.postBoxBtnText}>Fotos</Text>
+      </TouchableOpacity>
+      <View style={styles.verticalDivider} />
+      <TouchableOpacity style={styles.postBoxBtn}>
+        <Text style={styles.postBoxBtnIcon}>😊</Text>
+        <Text style={styles.postBoxBtnText}>Sentimento</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+);
+
+// ── Post ───────────────────────────────────────────────────────
+type PostData = {
+  id: string;
+  user: string;
+  time: string;
+  privacy: string;
+  content: string;
+  likes: number;
+  comments: number;
+  shares: number;
+  verified?: boolean;
+};
+
+const reactions = ['👍', '❤️', '😂', '😮', '😢', '😡'];
+
+const Post = ({ post }: { post: PostData }) => {
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(post.likes);
+  const [showReactions, setShowReactions] = useState(false);
+
+  const handleLike = () => {
+    setLiked(!liked);
+    setLikeCount(liked ? likeCount - 1 : likeCount + 1);
+    setShowReactions(false);
+  };
+
+  return (
+    <View style={styles.post}>
+      {/* Header */}
+      <View style={styles.postHeader}>
+        <View style={styles.postHeaderLeft}>
+          <View style={styles.postAvatar}>
+            <Text style={{ fontSize: 22 }}>👤</Text>
+          </View>
+          <View style={{ marginLeft: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={styles.postUsername}>{post.user}</Text>
+              {post.verified && (
+                <View style={styles.verifiedBadge}>
+                  <Text style={styles.verifiedText}>✓</Text>
+                </View>
+              )}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={styles.postMeta}>{post.time} · </Text>
+              <Text style={styles.postMeta}>{post.privacy}</Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.postHeaderRight}>
+          <TouchableOpacity style={styles.moreBtn}>
+            <Text style={styles.moreBtnText}>•••</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.closeBtn}>
+            <Text style={styles.closeBtnText}>✕</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Conteúdo */}
+      <Text style={styles.postContent}>{post.content}</Text>
+
+      {/* Imagem placeholder */}
+      <View style={styles.postImage}>
+        <Text style={styles.postImageEmoji}>🖼️</Text>
+        <Text style={styles.postImageLabel}>Imagem do post</Text>
+      </View>
+
+      {/* Contadores */}
+      <View style={styles.postStats}>
+        <View style={styles.postStatsLeft}>
+          <View style={styles.reactionBubbles}>
+            <Text style={{ fontSize: 14 }}>👍</Text>
+            <Text style={{ fontSize: 14 }}>❤️</Text>
+            <Text style={{ fontSize: 14 }}>😂</Text>
+          </View>
+          <Text style={styles.statsText}>{likeCount}</Text>
+        </View>
+        <View style={styles.postStatsRight}>
+          <Text style={styles.statsText}>{post.comments} comentários</Text>
+          <Text style={styles.statsText}> · {post.shares} compartilhamentos</Text>
+        </View>
+      </View>
+
+      <View style={styles.dividerThin} />
+
+      {/* Reações popup */}
+      {showReactions && (
+        <View style={styles.reactionsPopup}>
+          {reactions.map((r, i) => (
+            <TouchableOpacity key={i} onPress={() => { setLiked(true); setShowReactions(false); }}>
+              <Text style={styles.reactionEmoji}>{r}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
+      {/* Botões de ação */}
+      <View style={styles.postActions}>
+        <TouchableOpacity
+          style={styles.postActionBtn}
+          onPress={handleLike}
+          onLongPress={() => setShowReactions(!showReactions)}
+        >
+          <Text style={[styles.postActionIcon, liked && { color: COLORS.blue }]}>
+            {liked ? '👍' : '👍'}
+          </Text>
+          <Text style={[styles.postActionText, liked && { color: COLORS.blue, fontWeight: '700' }]}>
+            Curtir
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.postActionBtn}>
+          <Text style={styles.postActionIcon}>💬</Text>
+          <Text style={styles.postActionText}>Comentar</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.postActionBtn}>
+          <Text style={styles.postActionIcon}>↗️</Text>
+          <Text style={styles.postActionText}>Compartilhar</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Comentário rápido */}
+      <View style={styles.commentRow}>
+        <View style={styles.commentAvatar}>
+          <Text style={{ fontSize: 14 }}>👤</Text>
+        </View>
+        <View style={styles.commentInput}>
+          <Text style={styles.commentPlaceholder}>Escreva um comentário...</Text>
+          <View style={styles.commentInputIcons}>
+            <Text style={{ fontSize: 16 }}>😊</Text>
+            <Text style={{ fontSize: 16 }}>📷</Text>
+            <Text style={{ fontSize: 16 }}>👍</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+// ── Bottom Nav ─────────────────────────────────────────────────
+const tabs = [
+  { key: 'home', icon: '⌂', active: true },
+  { key: 'friends', icon: '👥' },
+  { key: 'video', icon: '▶' },
+  { key: 'market', icon: '🛒' },
+  { key: 'notify', icon: '🔔', badge: 3 },
+  { key: 'menu', icon: '☰' },
+];
+
+const BottomNav = () => (
+  <View style={styles.bottomNav}>
+    {tabs.map(tab => (
+      <TouchableOpacity key={tab.key} style={styles.navTab}>
+        <View>
+          <Text style={[styles.navIcon, tab.active && styles.navIconActive]}>
+            {tab.icon}
+          </Text>
+          {tab.badge && (
+            <View style={styles.navBadge}>
+              <Text style={styles.navBadgeText}>{tab.badge}</Text>
+            </View>
+          )}
+        </View>
+        {tab.active && <View style={styles.navActiveBar} />}
+      </TouchableOpacity>
+    ))}
+  </View>
+);
+
+// ── Tela principal ─────────────────────────────────────────────
+const posts: PostData[] = [
+  {
+    id: '1',
+    user: 'Ana Silva',
+    time: '2 h',
+    privacy: '🌐',
+    content: 'Que dia maravilhoso! Aproveitando cada momento 🌅☀️',
+    likes: 142,
+    comments: 18,
+    shares: 3,
+    verified: false,
+  },
+  {
+    id: '2',
+    user: 'Pedro Lima',
+    time: '4 h',
+    privacy: '👥',
+    content: 'Novo projeto finalizado! Muito orgulhoso do resultado 🚀💪',
+    likes: 89,
+    comments: 11,
+    shares: 7,
+    verified: true,
+  },
+  {
+    id: '3',
+    user: 'Mariana Ramos',
+    time: '1 d',
+    privacy: '🌐',
+    content: 'Saudades demais dessa viagem... 🌊🐚 Quando volta férias?',
+    likes: 231,
+    comments: 34,
+    shares: 12,
+    verified: false,
+  },
+];
+
+export default function FacebookScreen() {
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
+
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.logo}>facebook</Text>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity style={styles.headerIconBtn}>
+            <Text style={styles.headerIconText}>🔍</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.headerIconBtn, { position: 'relative' }]}>
+            <Text style={styles.headerIconText}>✈️</Text>
+            <View style={styles.headerBadge}>
+              <Text style={styles.headerBadgeText}>5</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+        {/* Stories */}
+        <View style={styles.storiesSection}>
+          <FlatList
+            data={stories}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={i => i.id}
+            renderItem={({ item }) => <StoryCard item={item} />}
+            contentContainerStyle={styles.storiesList}
+          />
+        </View>
+
+        {/* Post box */}
+        <View style={styles.sectionGap} />
+        <PostBox />
+
+        {/* Sugestão de amigos */}
+        <View style={styles.sectionGap} />
+        <View style={styles.suggestionBox}>
+          <View style={styles.suggestionHeader}>
+            <Text style={styles.suggestionTitle}>Pessoas que você pode conhecer</Text>
+            <TouchableOpacity>
+              <Text style={styles.suggestionSeeAll}>Ver tudo</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.suggestionList}>
+            {['João B.', 'Laura C.'].map((name, i) => (
+              <View key={i} style={styles.suggestionItem}>
+                <View style={styles.suggestionAvatar}>
+                  <Text style={{ fontSize: 28 }}>👤</Text>
+                </View>
+                <Text style={styles.suggestionName}>{name}</Text>
+                <Text style={styles.suggestionMutual}>3 amigos em comum</Text>
+                <TouchableOpacity style={styles.addFriendBtn}>
+                  <Text style={styles.addFriendText}>+ Adicionar amigo</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Posts */}
+        <View style={styles.sectionGap} />
+        {posts.map(post => (
+          <React.Fragment key={post.id}>
+            <Post post={post} />
+            <View style={styles.sectionGap} />
+          </React.Fragment>
+        ))}
+      </ScrollView>
+
+      <BottomNav />
+    </SafeAreaView>
+  );
+}
+
+// ── Estilos ────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 0.5,
+    borderBottomColor: COLORS.gray,
+  },
+  logo: {
+    fontSize: 26,
+    fontWeight: '900',
+    color: COLORS.blue,
+    letterSpacing: -1,
+  },
+  headerIcons: { flexDirection: 'row', gap: 10 },
+  headerIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.grayLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerIconText: { fontSize: 20 },
+  headerBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    backgroundColor: COLORS.red,
+    borderRadius: 9,
+    minWidth: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+    borderWidth: 1.5,
+    borderColor: COLORS.white,
+  },
+  headerBadgeText: { color: COLORS.white, fontSize: 10, fontWeight: '800' },
+
+  scroll: { flex: 1 },
+  sectionGap: { height: 8, backgroundColor: COLORS.bg },
+  dividerThin: { height: 0.5, backgroundColor: COLORS.grayLight, marginHorizontal: 12 },
+
+  storiesSection: { backgroundColor: COLORS.white, paddingVertical: 12 },
+  storiesList: { paddingHorizontal: 12, gap: 10 },
+  storyCard: {
+    width: 96,
+    height: 160,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: COLORS.grayLight,
+    position: 'relative',
+  },
+  storyImgArea: {
+    flex: 1,
+    backgroundColor: '#D0D4DB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  storyEmoji: { fontSize: 40 },
+  storyCreateBtn: {
+    position: 'absolute',
+    bottom: -10,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.blue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: COLORS.white,
+  },
+  storyCreateText: { color: COLORS.white, fontSize: 20, fontWeight: '900', lineHeight: 24 },
+  storyName: {
+    position: 'absolute',
+    bottom: 8,
+    left: 6,
+    right: 6,
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.white,
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+
+  postBox: { backgroundColor: COLORS.white, paddingVertical: 10 },
+  postBoxTop: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 10 },
+  avatarCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: COLORS.grayLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postBoxInput: {
+    flex: 1,
+    marginLeft: 10,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.gray,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  postBoxPlaceholder: { color: COLORS.grayMid, fontSize: 15 },
+  postBoxActions: { flexDirection: 'row', paddingHorizontal: 4, paddingTop: 8 },
+  postBoxBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 },
+  postBoxBtnIcon: { fontSize: 18 },
+  postBoxBtnText: { fontSize: 13, fontWeight: '600', color: COLORS.grayDark },
+  verticalDivider: { width: 1, backgroundColor: COLORS.gray, marginVertical: 4 },
+
+  suggestionBox: { backgroundColor: COLORS.white, padding: 14 },
+  suggestionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  suggestionTitle: { fontSize: 17, fontWeight: '800', color: COLORS.grayDark },
+  suggestionSeeAll: { fontSize: 14, color: COLORS.blue, fontWeight: '600' },
+  suggestionList: { flexDirection: 'row', gap: 10 },
+  suggestionItem: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: COLORS.gray,
+    borderRadius: 10,
+    padding: 12,
+    alignItems: 'center',
+    gap: 4,
+  },
+  suggestionAvatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.grayLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  suggestionName: { fontSize: 14, fontWeight: '700', color: COLORS.grayDark, textAlign: 'center' },
+  suggestionMutual: { fontSize: 12, color: COLORS.grayMid, textAlign: 'center' },
+  addFriendBtn: {
+    marginTop: 6,
+    backgroundColor: COLORS.blueLight,
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    width: '100%',
+    alignItems: 'center',
+  },
+  addFriendText: { color: COLORS.blue, fontSize: 13, fontWeight: '700' },
+
+  post: { backgroundColor: COLORS.white },
+  postHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+  },
+  postHeaderLeft: { flexDirection: 'row', alignItems: 'center' },
+  postAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.grayLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postUsername: { fontSize: 15, fontWeight: '700', color: COLORS.grayDark },
+  postMeta: { fontSize: 12, color: COLORS.grayMid },
+  verifiedBadge: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: COLORS.blue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  verifiedText: { color: COLORS.white, fontSize: 9, fontWeight: '900' },
+  postHeaderRight: { flexDirection: 'row', gap: 8 },
+  moreBtn: { padding: 6 },
+  moreBtnText: { fontSize: 18, color: COLORS.grayDark, letterSpacing: 2 },
+  closeBtn: { padding: 6 },
+  closeBtnText: { fontSize: 16, color: COLORS.grayMid },
+
+  postContent: { fontSize: 15, color: COLORS.grayDark, paddingHorizontal: 12, paddingBottom: 10, lineHeight: 22 },
+
+  postImage: {
+    width: '100%',
+    aspectRatio: 1.2,
+    backgroundColor: '#E4E6EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  postImageEmoji: { fontSize: 52 },
+  postImageLabel: { fontSize: 13, color: COLORS.grayMid },
+
+  postStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  postStatsLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  reactionBubbles: { flexDirection: 'row', gap: 2 },
+  statsText: { fontSize: 13, color: COLORS.grayMid },
+  postStatsRight: { flexDirection: 'row' },
+
+  reactionsPopup: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    borderRadius: 30,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginHorizontal: 12,
+    marginBottom: 8,
+    gap: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  reactionEmoji: { fontSize: 30 },
+
+  postActions: {
+    flexDirection: 'row',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
+  postActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    borderRadius: 6,
+  },
+  postActionIcon: { fontSize: 20 },
+  postActionText: { fontSize: 14, fontWeight: '600', color: COLORS.grayMid },
+
+  commentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  commentAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.grayLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  commentInput: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.grayLight,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  commentPlaceholder: { flex: 1, fontSize: 14, color: COLORS.grayMid },
+  commentInputIcons: { flexDirection: 'row', gap: 8 },
+
+  bottomNav: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    borderTopWidth: 0.5,
+    borderTopColor: COLORS.gray,
+  },
+  navTab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    position: 'relative',
+  },
+  navIcon: { fontSize: 26, color: COLORS.grayMid },
+  navIconActive: { color: COLORS.blue },
+  navActiveBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 8,
+    right: 8,
+    height: 3,
+    backgroundColor: COLORS.blue,
+    borderRadius: 2,
+  },
+  navBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -8,
+    backgroundColor: COLORS.red,
+    borderRadius: 9,
+    minWidth: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+    borderWidth: 1.5,
+    borderColor: COLORS.white,
+  },
+  navBadgeText: { color: COLORS.white, fontSize: 10, fontWeight: '800' },
+});
